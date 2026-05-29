@@ -1,0 +1,22 @@
+SELECT
+  m.id,
+  m.tenant_id,
+  m.issue_id,
+  m.field_code,
+  m.field_value AS master_field_value,
+  s.field_value AS slave_field_value,
+  m.update_time AS master_update_time,
+  s.update_time AS slave_update_time
+FROM master_track.track_xxx_ext m
+JOIN slave_track.track_xxx_ext s ON s.id = m.id
+WHERE MD5(CONCAT_WS('|',
+    COALESCE(CAST(m.tenant_id AS CHAR), '<NULL>'),
+    COALESCE(CAST(m.issue_id AS CHAR), '<NULL>'),
+    COALESCE(CAST(m.field_code AS CHAR), '<NULL>'),
+    COALESCE(CAST(m.field_value AS CHAR), '<NULL>')
+  )) <> MD5(CONCAT_WS('|',
+    COALESCE(CAST(s.tenant_id AS CHAR), '<NULL>'),
+    COALESCE(CAST(s.issue_id AS CHAR), '<NULL>'),
+    COALESCE(CAST(s.field_code AS CHAR), '<NULL>'),
+    COALESCE(CAST(s.field_value AS CHAR), '<NULL>')
+  ));
